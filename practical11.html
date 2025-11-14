@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Practical 11 — Timers & UI</title>
+<style>
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --muted:#9fb4c8;
+  --accent:#60a5fa;
+  --light:#e6eef8;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--light);background:linear-gradient(180deg,var(--bg),#071124);}
+.container{max-width:900px;margin:40px auto;padding:24px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(2,6,23,0.6);}
+h1,h2{margin:0 0 12px 0;color:var(--light)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type="text"], input[type="number"], input[type="email"], textarea, select {
+  width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--light);
+}
+button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#022;cursor:pointer;font-weight:600}
+.kv{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:13px;color:var(--muted)}
+.list{margin:10px 0;padding:0;list-style:none}
+.flex{display:flex;gap:10px;align-items:center}
+.row{display:flex;gap:10px}
+.badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);font-size:13px}
+.footer{margin-top:14px;font-size:13px;color:var(--muted)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+.code{background:#071226;padding:10px;border-radius:8px;color:var(--muted);font-family:monospace;font-size:13px;overflow:auto}
+
+.schedule{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.period{padding:10px;border-radius:8px}
+.active{border:1px solid var(--accent);box-shadow:0 6px 14px rgba(96,165,250,0.08)}
+.timer{font-size:36px;margin-top:8px}
+</style></head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Practical 11 <span class="badge">Timers & Class Scheduler</span></h1>
+    <div>
+      <label>Countdown (seconds)</label>
+      <input id="seconds" type="number" value="10">
+      <button id="start">Start Countdown</button>
+      <div id="timer" class="timer">--</div>
+    </div>
+
+    <hr style="opacity:.06;margin:12px 0">
+    <h2>Today's Schedule</h2>
+    <div id="schedule" class="schedule"></div>
+  </div>
+</div>
+
+<script>
+  // Countdown
+  let intervalId = null;
+  document.getElementById('start').onclick = () => {
+    clearInterval(intervalId);
+    let sec = Number(document.getElementById('seconds').value) || 0;
+    const el = document.getElementById('timer');
+    el.textContent = sec;
+    intervalId = setInterval(()=>{
+      sec--;
+      el.textContent = sec>=0 ? sec : 'Done';
+      if(sec<0){ clearInterval(intervalId); alert('Class Started!'); }
+    },1000);
+  };
+
+  // Simple schedule highlighter - times are relative to now for demo
+  const slots = [
+    {title:'Math', startsIn:5},
+    {title:'Physics', startsIn:12},
+    {title:'CS Lab', startsIn:20}
+  ];
+  const container = document.getElementById('schedule');
+
+  slots.forEach((s,idx)=>{
+    const div = document.createElement('div'); div.className='card period';
+    div.id = 'slot-'+idx;
+    div.innerHTML = '<strong>' + s.title + '</strong><div class="small">Starts in <span data-start="' + s.startsIn + '">' + s.startsIn + '</span>s</div>';
+    container.appendChild(div);
+    // countdown per slot
+    let remaining = s.startsIn;
+    const t = setInterval(()=>{
+      const span = div.querySelector('span');
+      remaining--; span.textContent = remaining;
+      if(remaining<=3) div.classList.add('active');
+      if(remaining<=0){ clearInterval(t); div.querySelector('.small').textContent = 'Started'; alert(s.title + ' started'); }
+    },1000);
+  });
+</script>
+</body></html>

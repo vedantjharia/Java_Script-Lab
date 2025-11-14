@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Practical 8 — Form Handling & Validation</title>
+<style>
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --muted:#9fb4c8;
+  --accent:#60a5fa;
+  --light:#e6eef8;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--light);background:linear-gradient(180deg,var(--bg),#071124);}
+.container{max-width:900px;margin:40px auto;padding:24px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(2,6,23,0.6);}
+h1,h2{margin:0 0 12px 0;color:var(--light)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type="text"], input[type="number"], input[type="email"], textarea, select {
+  width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--light);
+}
+button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#022;cursor:pointer;font-weight:600}
+.kv{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:13px;color:var(--muted)}
+.list{margin:10px 0;padding:0;list-style:none}
+.flex{display:flex;gap:10px;align-items:center}
+.row{display:flex;gap:10px}
+.badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);font-size:13px}
+.footer{margin-top:14px;font-size:13px;color:var(--muted)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+.code{background:#071226;padding:10px;border-radius:8px;color:var(--muted);font-family:monospace;font-size:13px;overflow:auto}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.error{color:#ffb4b4}
+</style></head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Practical 8 <span class="badge">Gym Admission Form</span></h1>
+    <form id="form">
+      <label>Name</label><input id="name" type="text" onblur="validateName()">
+      <label>Email</label><input id="email" type="email" onblur="validateEmail()">
+      <label>Age</label><input id="age" type="number" onblur="validateAge()">
+      <div style="height:8px"></div>
+      <button type="submit">Submit</button>
+    </form>
+    <div id="msg" class="card small" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<script>
+  function validateName(){
+    const v = document.getElementById('name').value.trim();
+    if(v.length<3) throw new Error('Name must be at least 3 characters');
+    return true;
+  }
+  function validateEmail(){
+    const v = document.getElementById('email').value;
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!re.test(v)) throw new Error('Invalid email');
+    return true;
+  }
+  function validateAge(){
+    const a = Number(document.getElementById('age').value);
+    if(isNaN(a) || a<18 || a>60) throw new Error('Age must be 18-60');
+    return true;
+  }
+
+  document.getElementById('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    const out = document.getElementById('msg');
+    try{
+      validateName(); validateEmail(); validateAge();
+      out.textContent = 'Admission successful ✅';
+    } catch(err){
+      out.textContent = 'Validation error: ' + err.message;
+      out.classList.add('error');
+      setTimeout(()=> out.classList.remove('error'),3000);
+    }
+  });
+</script>
+</body></html>

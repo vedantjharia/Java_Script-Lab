@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Practical 10 — JSON & Mock API</title>
+<style>
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --muted:#9fb4c8;
+  --accent:#60a5fa;
+  --light:#e6eef8;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--light);background:linear-gradient(180deg,var(--bg),#071124);}
+.container{max-width:900px;margin:40px auto;padding:24px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(2,6,23,0.6);}
+h1,h2{margin:0 0 12px 0;color:var(--light)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type="text"], input[type="number"], input[type="email"], textarea, select {
+  width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--light);
+}
+button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#022;cursor:pointer;font-weight:600}
+.kv{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:13px;color:var(--muted)}
+.list{margin:10px 0;padding:0;list-style:none}
+.flex{display:flex;gap:10px;align-items:center}
+.row{display:flex;gap:10px}
+.badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);font-size:13px}
+.footer{margin-top:14px;font-size:13px;color:var(--muted)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+.code{background:#071226;padding:10px;border-radius:8px;color:var(--muted);font-family:monospace;font-size:13px;overflow:auto}
+
+.table-wrap{overflow:auto}
+</style></head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Practical 10 <span class="badge">JSON Handling & Mini API</span></h1>
+    <p class="small">This demo parses a local students array (mock fetch) and displays a table.</p>
+    <button id="load">Load Students (mock fetch)</button>
+    <div id="table" class="table-wrap" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<script>
+  const students = [
+    {name:'Alice',age:20,course:'CS'},
+    {name:'Bob',age:22,course:'IT'},
+    {name:'Charlie',age:21,course:'ECE'}
+  ];
+
+  function renderTable(data){
+    const header = '<table class="table"><tr><th>Name</th><th>Age</th><th>Course</th></tr>';
+    const rows = data.map(s=>'<tr><td>' + s.name + '</td><td>' + s.age + '</td><td>' + s.course + '</td></tr>').join('');
+    document.getElementById('table').innerHTML = header + rows + '</table>';
+  }
+
+  document.getElementById('load').onclick = () => {
+    document.getElementById('table').innerHTML = '<div class="small">Fetching…</div>';
+    // mock fetch with setTimeout
+    setTimeout(()=> {
+      renderTable(students);
+      console.log('Loaded students JSON:', JSON.stringify(students));
+    }, 700);
+  };
+</script>
+</body></html>

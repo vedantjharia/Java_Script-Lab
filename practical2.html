@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Practical 2 — Variables & ES6</title>
+<style>
+
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --muted:#9fb4c8;
+  --accent:#60a5fa;
+  --light:#e6eef8;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--light);background:linear-gradient(180deg,var(--bg),#071124);}
+.container{max-width:900px;margin:40px auto;padding:24px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(2,6,23,0.6);}
+h1,h2{margin:0 0 12px 0;color:var(--light)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type="text"], input[type="number"], input[type="email"], textarea, select {
+  width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--light);
+}
+button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#022;cursor:pointer;font-weight:600}
+.kv{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:13px;color:var(--muted)}
+.list{margin:10px 0;padding:0;list-style:none}
+.flex{display:flex;gap:10px;align-items:center}
+.row{display:flex;gap:10px}
+.badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);font-size:13px}
+.footer{margin-top:14px;font-size:13px;color:var(--muted)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+.code{background:#071226;padding:10px;border-radius:8px;color:var(--muted);font-family:monospace;font-size:13px;overflow:auto}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item-row{display:flex;gap:8px;align-items:center}
+.total{font-size:20px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Practical 2 <span class="badge">Variables & ES6+</span></h1>
+    <p class="small">Try template literals, destructuring, default params and calculate a bill.</p>
+
+    <div class="form-grid">
+      <div>
+        <label>Customer Name</label>
+        <input id="cust" type="text" placeholder="Your name">
+      </div>
+      <div>
+        <label>Discount (%) — default 0</label>
+        <input id="discount" type="number" min="0" max="100" value="0">
+      </div>
+    </div>
+
+    <h2>Items</h2>
+    <div id="items"></div>
+    <div style="height:8px"></div>
+    <button id="addItem">Add Item</button>
+    <div class="total card" id="summary">Total: ₹0</div>
+    <div class="footer small">All values use let/const and ES6 functions.</div>
+  </div>
+</div>
+
+<script>
+  // ES6: let/const, template literals, destructuring, default params
+  const items = [];
+  const itemsEl = document.getElementById('items');
+
+  function renderItems(){
+    itemsEl.innerHTML = items.map((it, idx) => `
+      <div class="card item-row">
+        <input data-idx="${idx}" class="name" placeholder="Item name" value="${it.name}">
+        <input data-idx="${idx}" class="price" type="number" placeholder="Price" value="${it.price}">
+        <input data-idx="${idx}" class="qty" type="number" placeholder="Qty" value="${it.qty}">
+        <button data-action="remove" data-idx="${idx}">Del</button>
+      </div>
+    `).join('');
+    attachItemHandlers();
+  }
+
+  function attachItemHandlers(){
+    itemsEl.querySelectorAll('input.name').forEach(inp => inp.oninput = onItemChange);
+    itemsEl.querySelectorAll('input.price').forEach(inp => inp.oninput = onItemChange);
+    itemsEl.querySelectorAll('input.qty').forEach(inp => inp.oninput = onItemChange);
+    itemsEl.querySelectorAll('button[data-action="remove"]').forEach(b => b.onclick = (e) => {
+      const i = +e.target.dataset.idx;
+      items.splice(i,1); renderItems(); calculate();
+    });
+  }
+
+  function onItemChange(e){
+    const i = +e.target.dataset.idx;
+    const card = e.target.closest('.item-row');
+    const name = card.querySelector('.name').value || 'Item';
+    const price = Number(card.querySelector('.price').value) || 0;
+    const qty = Number(card.querySelector('.qty').value) || 1;
+    items[i] = {name, price, qty};
+    calculate();
+  }
+
+  document.getElementById('addItem').onclick = () => {
+    items.push({name: 'New', price:0, qty:1});
+    renderItems();
+    calculate();
+  };
+
+  function calculate(){
+    const discount = Number(document.getElementById('discount').value) || 0;
+    const subtotal = items.reduce((s, item) => s + item.price*item.qty, 0);
+    const net = subtotal * (1 - discount/100);
+    const cust = document.getElementById('cust').value || 'Guest';
+    document.getElementById('summary').textContent = 'Customer: ' + cust + ' | Subtotal: ₹' + subtotal.toFixed(2) + ' | Discount: ' + discount + '% | Total: ₹' + net.toFixed(2);
+    console.log({subtotal, discount, net});
+  }
+
+  // initial demo items
+  items.push({name:'Notebook', price:80, qty:2}, {name:'Pen', price:20, qty:3});
+  renderItems(); calculate();
+
+  // listen to discount/name change
+  document.getElementById('discount').addEventListener('input', calculate);
+  document.getElementById('cust').addEventListener('input', calculate);
+</script>
+</body>
+</html>

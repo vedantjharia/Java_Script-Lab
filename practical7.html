@@ -1,0 +1,80 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Practical 7 — DOM & To-Do</title>
+<style>
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --muted:#9fb4c8;
+  --accent:#60a5fa;
+  --light:#e6eef8;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--light);background:linear-gradient(180deg,var(--bg),#071124);}
+.container{max-width:900px;margin:40px auto;padding:24px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(2,6,23,0.6);}
+h1,h2{margin:0 0 12px 0;color:var(--light)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type="text"], input[type="number"], input[type="email"], textarea, select {
+  width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--light);
+}
+button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#022;cursor:pointer;font-weight:600}
+.kv{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:13px;color:var(--muted)}
+.list{margin:10px 0;padding:0;list-style:none}
+.flex{display:flex;gap:10px;align-items:center}
+.row{display:flex;gap:10px}
+.badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);font-size:13px}
+.footer{margin-top:14px;font-size:13px;color:var(--muted)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+.code{background:#071226;padding:10px;border-radius:8px;color:var(--muted);font-family:monospace;font-size:13px;overflow:auto}
+
+ul#taskList{padding:0}
+li{display:flex;justify-content:space-between;gap:8px;padding:8px;border-radius:8px}
+li .text{flex:1}
+.actions button{margin-left:6px}
+</style></head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Practical 7 <span class="badge">DOM Traversal & To-Do</span></h1>
+    <div class="row">
+      <input id="taskInput" placeholder="Enter task">
+      <button id="add">Add Task</button>
+    </div>
+    <ul id="taskList" class="list"></ul>
+    <div class="footer small">Edit and delete are implemented inline.</div>
+  </div>
+</div>
+
+<script>
+  const list = document.getElementById('taskList');
+  const input = document.getElementById('taskInput');
+
+  function addTask(text){
+    const li = document.createElement('li');
+    const span = document.createElement('div'); span.className='text'; span.textContent = text;
+    const actions = document.createElement('div'); actions.className='actions';
+    const edit = document.createElement('button'); edit.textContent='Edit';
+    const del = document.createElement('button'); del.textContent='Delete';
+    edit.onclick = () => {
+      const nv = prompt('Edit task:', span.textContent);
+      if(nv!==null) span.textContent = nv;
+    };
+    del.onclick = () => list.removeChild(li);
+    actions.appendChild(edit); actions.appendChild(del);
+    li.appendChild(span); li.appendChild(actions);
+    list.appendChild(li);
+  }
+
+  document.getElementById('add').onclick = () => {
+    const v = input.value.trim();
+    if(!v) return alert('Type a task');
+    addTask(v);
+    input.value = '';
+  };
+
+  // preload
+  ['Study JavaScript','Buy groceries','Workout'].forEach(addTask);
+</script>
+</body></html>

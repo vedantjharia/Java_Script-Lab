@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Practical 3 — Conditionals & Loops</title>
+<style>
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --muted:#9fb4c8;
+  --accent:#60a5fa;
+  --light:#e6eef8;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--light);background:linear-gradient(180deg,var(--bg),#071124);}
+.container{max-width:900px;margin:40px auto;padding:24px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.04); padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(2,6,23,0.6);}
+h1,h2{margin:0 0 12px 0;color:var(--light)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type="text"], input[type="number"], input[type="email"], textarea, select {
+  width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--light);
+}
+button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#022;cursor:pointer;font-weight:600}
+.kv{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:13px;color:var(--muted)}
+.list{margin:10px 0;padding:0;list-style:none}
+.flex{display:flex;gap:10px;align-items:center}
+.row{display:flex;gap:10px}
+.badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);font-size:13px}
+.footer{margin-top:14px;font-size:13px;color:var(--muted)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+.code{background:#071226;padding:10px;border-radius:8px;color:var(--muted);font-family:monospace;font-size:13px;overflow:auto}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result{margin-top:10px}
+</style></head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Practical 3 <span class="badge">Conditionals, Loops & Input</span></h1>
+    <p class="small">Enter marks to get grade. Examples of loops run in console.</p>
+
+    <form id="gradeForm">
+      <label>Student Name</label>
+      <input id="name" type="text" placeholder="Name">
+      <label>Marks (0-100)</label>
+      <input id="marks" type="number" min="0" max="100" value="75">
+      <div style="height:8px"></div>
+      <button type="submit">Classify Grade</button>
+    </form>
+
+    <div id="out" class="result card small">Result will appear here.</div>
+
+    <hr style="opacity:.06;margin:16px 0">
+    <h2>Loop Examples (console)</h2>
+    <p class="small">Open console to view for/while/do-while examples.</p>
+  </div>
+</div>
+
+<script>
+  function gradeFromMarks(m){
+    if(m>=90) return 'A+';
+    if(m>=80) return 'A';
+    if(m>=70) return 'B';
+    if(m>=60) return 'C';
+    if(m>=50) return 'D';
+    return 'F';
+  }
+
+  document.getElementById('gradeForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('name').value || 'Student';
+    const marks = Number(document.getElementById('marks').value);
+    if(isNaN(marks) || marks<0 || marks>100){
+      alert('Please enter valid marks 0-100');
+      return;
+    }
+    const grade = gradeFromMarks(marks);
+    document.getElementById('out').innerHTML = '<strong>' + name + '</strong> scored <strong>' + marks + '</strong> → Grade: <span style="color:var(--accent)">' + grade + '</span>';
+  });
+
+  // Demonstrate loops in console
+  console.log('for loop: numbers 1..5');
+  for(let i=1;i<=5;i++) console.log(i);
+
+  console.log('while loop: 5..1');
+  let i=5;
+  while(i>=1){ console.log(i); i--; }
+
+  console.log('do-while example: prints once');
+  let j=0;
+  do{ console.log('do-while iteration', j); j++; } while(j<1);
+</script>
+</body></html>
